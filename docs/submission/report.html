@@ -6,9 +6,9 @@
 <style>
   @page { size: A4; margin: 18mm 19mm 17mm; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 10.2pt/1.33 "Charter", "Georgia", "Times New Roman", serif; color: #000; text-align: justify; hyphens: auto; }
+  body { margin: 0; font: 10pt/1.3 "Charter", "Georgia", "Times New Roman", serif; color: #000; text-align: justify; hyphens: auto; }
   h1, h2, h3 { font-weight: 700; text-align: left; margin: 0; }
-  h2 { font-size: 11.5pt; margin: 9pt 0 3pt; }
+  h2 { font-size: 11.5pt; margin: 9pt 0 3pt; break-after: avoid; }
   h3 { font-size: 10.5pt; font-style: italic; font-weight: 700; margin: 7pt 0 2pt; }
   p { margin: 0 0 5pt; }
   ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
@@ -26,11 +26,13 @@
   .keywords { margin: 0 14mm; font-size: 9.6pt; }
 
   figure { margin: 6pt 0 8pt; }
-  figure svg { display: block; width: 78%; margin: 0 auto; height: auto; }
+  figure svg { display: block; width: 70%; margin: 0 auto; height: auto; }
   figcaption, .tcaption { font-size: 9.4pt; text-align: center; margin-top: 3pt; }
   .tcaption { margin: 4pt 0 3pt; }
   table { width: 100%; border-collapse: collapse; font-size: 9.2pt; line-height: 1.3; text-align: left; margin-bottom: 6pt; }
   th, td { padding: 3pt 5pt; vertical-align: top; }
+  tr { break-inside: avoid; }
+  caption { caption-side: top; }
   thead th { border-top: 1pt solid #000; border-bottom: 0.75pt solid #000; }
   tbody tr:last-child td { border-bottom: 1pt solid #000; }
   td:first-child { width: 27%; }
@@ -43,20 +45,21 @@
 <div class="title">
   <h1>Breadcrumbs: Detecting Location-Revealing Clues in Social Media Posts Before Publication</h1>
   <p class="sub">Project Report · Slay Hacks 2026</p>
-  <p class="people">Repository: github.com/ZolekaCoder/breadcrumbs · 8 December 2026</p>
+  <p class="people">Live demo: breadcrumbs-88m0.onrender.com (access code: bread)<br />Repository: github.com/ZolekaCoder/breadcrumbs · 8 December 2026</p>
 </div>
 <hr class="rule" />
 
 <div class="abstract">
   <b>Abstract</b>
-  People routinely disclose their location and routines on social media through details that appear harmless in isolation, such as a studio logo, a timetable on a wall or a weekly class time in a caption. Combined, these details can allow a stranger to infer where a person will be and when. This report presents Breadcrumbs, a system that analyses a single photograph and its caption before publication, identifies location-revealing clues, explains what they could reveal in combination, and offers edits that remove them while preserving the post. The system comprises a web application and a Chrome extension that operates inside Instagram’s post composer. It uses a large language model for clue detection and image models for remediation. Misuse mitigation was treated as a design requirement: the system processes one user-supplied image at a time, retains nothing, and returns results only to the person checking.
+  People routinely disclose their location and routines on social media through details that appear harmless in isolation, such as a studio logo, a timetable on a wall or a weekly class time in a caption. Combined, these details can allow a stranger to infer where a person will be and when. In this report I present Breadcrumbs, a system I built that analyses a single photograph and its caption before publication, identifies location-revealing clues, explains what they could reveal in combination, and offers edits that remove them while preserving the post. It comprises a web application and a Chrome extension that works inside Instagram’s post composer, using a large language model for clue detection and image models for remediation. I treated misuse mitigation as a design requirement: the system processes one user-supplied image at a time, retains nothing, and returns results only to the person checking.
 </div>
-<p class="keywords"><i>Keywords:</i> privacy, social media, location inference, multimodal language models, image inpainting, browser extensions.</p>
 <hr class="rule" />
 
-<h2>1. Introduction</h2>
-<p>Advice on posting safely usually concerns obvious disclosures such as a home address or the GPS coordinates stored in a photograph. Less attention is given to aggregation: the way several ordinary details, each innocuous, combine into a precise inference. A photograph taken in a fitness studio may show the studio’s name, a class timetable and a recognisable landmark through a window, while its caption names an instructor and a weekday. Together these reveal a place and a recurring time.</p>
-<p>The aim of this project was to build a tool that lets a person see their post as a stranger would, before sharing it, without discouraging sharing itself. The objectives were to (i) detect location- and routine-revealing clues across image and caption together; (ii) explain how the clues combine and how certain an inference would be; (iii) provide edits that remove clues while keeping the post usable; and (iv) deliver the check at the point of posting. The intended users are content creators who post regularly from the same venues, young people, and parents sharing photographs of their children.</p>
+<h2>1. Problem and Solution</h2>
+<h3>1.1 The problem</h3>
+<p>People give away where they are without realising it. A studio logo in the mirror, a timetable on the wall, a church spire through the window, and “Wednesday 6pm, thanks Maya!” in the caption are each harmless on their own, but together they tell a stranger where someone will be next week. Most advice on posting safely covers only obvious disclosures, such as a home address or the GPS coordinates stored in a photograph. It rarely covers aggregation: the way ordinary details combine into a precise inference. Creators who post from the same venues, young people and parents sharing photographs of their children are the most exposed.</p>
+<h3>1.2 My solution</h3>
+<p>I built Breadcrumbs to let a person see their post as a stranger would, before sharing it, without discouraging them from sharing. It checks one photograph and caption, pins every location clue on the photo and in the caption, explains what the clues reveal together and how certain that inference is, and fixes them: crop, blur, erase, or an AI remake that keeps the person exactly as they are and swaps out background clues. A Chrome extension brings the same check into Instagram’s post composer. The person always decides what to post.</p>
 
 <h2>2. System Design</h2>
 <h3>2.1 Architecture</h3>
@@ -132,34 +135,37 @@
 <p>The extension detects Instagram’s composer, captures the selected photograph and caption, and runs a check only on explicit request. Each result is bound to a draft key, the SHA-256 hash of the image bytes concatenated with the caption. If the draft changes, the result is marked out of date, and a response that arrives for a superseded draft is discarded. The panel is rendered in a closed shadow root so that the host page cannot read the draft displayed in it.</p>
 
 <h2>3. Ethical Considerations and Misuse Mitigation</h2>
-<p>A system that locates people from their photographs is dual-use: the capability that helps a creator remove clues could help a third party track someone. Mitigating misuse was therefore a design requirement rather than an afterthought.</p>
+<p>A system that locates people from photographs is dual-use: what helps a creator remove clues could help someone else track them. I therefore treated misuse mitigation as a design requirement.</p>
 <ul>
   <li><b>One image at a time.</b> The system accepts a single photograph uploaded by the user. It provides no means to submit a profile, scan a feed, follow an account or process images in bulk, which prevents it from aggregating information about a person over time.</li>
   <li><b>No release of personal data.</b> Breadcrumbs does not publish, share or store the images it analyses or the findings it produces. Results are displayed only to the person performing the check and are addressed to them in the second person.</li>
-  <li><b>Metadata minimisation.</b> Capture time and GPS coordinates are read in the browser and stripped before transmission.</li>
+  <li><b>Metadata minimisation.</b> Time and GPS data are read locally and stripped before sending.</li>
   <li><b>Restricted scope at the point of posting.</b> The extension is instructed not to infer addresses, name places that are not visible, or perform venue or account lookups. It reports only what the user can remove. Draft content is held in memory only and never logged.</li>
-  <li><b>Fictional demonstration data.</b> All demonstration content uses an invented studio and invented names, so no real person or venue is exposed.</li>
+  <li><b>Fictional demonstration data.</b> Demos use an invented studio and invented names.</li>
 </ul>
-<p>One residual risk is acknowledged. The web application’s inference step may search public listings for names visible in the user’s own photograph, in order to show what a stranger could find. Its exposure is limited by the single-image constraint, and reducing its output to area-level precision is identified as future work.</p>
+<p>One residual risk remains: the web app’s inference step may search public listings for names visible in the user’s own photo. The single-image constraint limits this, and reducing it to area-level output is my first item of future work.</p>
 
 <h2>4. Implementation Challenges</h2>
-<div style="break-inside: avoid"><p class="tcaption"><b>Table 1.</b> Principal challenges and their resolution.</p>
 <table>
+  <caption class="tcaption"><b>Table 1.</b> Principal challenges and their resolution.</caption>
   <thead><tr><th>Challenge</th><th>Resolution</th></tr></thead>
   <tbody>
-    <tr><td>Edited photographs were not usable</td><td>Blurring and covering degraded the image. Browser-side inpainting required a 208 MB model download and was moved to the server. A generative edit was added that preserves people and replaces only background clues.</td></tr>
-    <tr><td>Instagram’s Content Security Policy</td><td>The page’s policy blocks requests to external servers, so network calls are made by the extension’s background service worker.</td></tr>
-    <tr><td>Dynamic composer interface</td><td>Instagram rebuilds the composer between steps. The photograph is captured on selection, recovered from the preview if missed, and can be chosen manually as a fallback.</td></tr>
-    <tr><td>Consistency between draft and result</td><td>Results are keyed to a hash of the image and caption; changes mark results stale and late responses are discarded.</td></tr>
-    <tr><td>False positives</td><td>Early checks flagged lighting and shadows. The prompt was narrowed to details that help identify a place or routine.</td></tr>
-    <tr><td>Local connectivity</td><td>The development server listened on IPv6 only while Chrome connected over IPv4; all components were bound to 127.0.0.1.</td></tr>
+    <tr><td>Edited photographs were not usable</td><td>Blurring and covering degraded the image. Browser-side inpainting required a 208 MB model download, so I moved it to the server. I then added a generative edit that preserves people and replaces only background clues.</td></tr>
+    <tr><td>Instagram’s Content Security Policy</td><td>The page’s policy blocks requests to external servers, so I made the extension’s background service worker handle all network calls.</td></tr>
+    <tr><td>Dynamic composer interface</td><td>Instagram rebuilds the composer between steps. I capture the photograph on selection, recover it from the preview if missed, and let the user choose it manually as a fallback.</td></tr>
+    <tr><td>Consistency between draft and result</td><td>I key each result to a hash of the image and caption; any change marks the result stale, and late responses are discarded.</td></tr>
+    <tr><td>False positives</td><td>Early checks flagged lighting and shadows. I narrowed the prompt to details that help identify a place or routine.</td></tr>
+    <tr><td>Local connectivity</td><td>The development server listened on IPv6 only while Chrome connected over IPv4; I bound all components to 127.0.0.1.</td></tr>
   </tbody>
-</table></div>
+</table>
 
 <h2>5. Testing and Evaluation</h2>
-<p>Automated end-to-end tests were written in Playwright against a stand-in Instagram composer served with Instagram’s Content Security Policy. Four suites cover draft capture (12 checks), analysis and result binding (18), the manual fallback (14) and the safer-photo workflow (18); all checks pass. Draft capture and analysis were also verified manually on live Instagram without publishing any post. The generative edit was evaluated qualitatively on the demonstration image, where the studio name, timetable and landmark were replaced while the subjects were preserved. A formal user study has not yet been conducted.</p>
+<p>I wrote automated end-to-end tests in Playwright against a stand-in Instagram composer served with Instagram’s Content Security Policy. Five suites cover draft capture (12 checks), analysis and result binding (18), the manual fallback (14), the safer-photo workflow (18) and the online service settings (9); all checks pass. I also verified draft capture and analysis on live Instagram without publishing any post, and ran checks against the deployed copy on Render. I evaluated the generative edit qualitatively on the demonstration image: the studio name, timetable and landmark were replaced while the subjects were preserved. I have not yet run a formal user study.</p>
 
-<h2>6. Limitations and Future Work</h2>
+<h2>6. Impact</h2>
+<p>Breadcrumbs protects people from stalking and unwanted visits without asking them to stop sharing. It teaches how clues combine, a risk most people never consider, and helps parents keep their children’s schools and routines private. Because it checks one photo at a time, reads no feeds or profiles, stores nothing, and its extension never guesses addresses, it cannot easily be turned into a tracking tool.</p>
+
+<h2>7. Limitations and Future Work</h2>
 <ul>
   <li>Restrict the web application’s inference step to area-level output, never a street address.</li>
   <li>Support video and multi-image posts while keeping the one-post-at-a-time constraint.</li>
@@ -168,8 +174,8 @@
   <li>Conduct user studies with parents and young people, including assistive-technology users, and publish a data-retention policy before public deployment.</li>
 </ul>
 
-<h2>7. Conclusion</h2>
-<p>Breadcrumbs shows that a multimodal language model can identify location-revealing details across an image and its caption, explain how they combine, and support targeted edits at the moment of posting. By limiting the system to a single user-supplied image, retaining no data and constraining the extension’s output, the project aimed to deliver this protection without creating a tool for surveillance. The user remains in control of what is posted and when.</p>
+<h2>8. Conclusion</h2>
+<p>Breadcrumbs shows that a multimodal language model can identify location-revealing details across an image and its caption, explain how they combine, and support targeted edits at the moment of posting. By limiting the system to a single user-supplied image, retaining no data and constraining the extension’s output, I aimed to deliver this protection without creating a tool for surveillance. The person stays in control of what is posted and when.</p>
 
 <h2>References</h2>
 <div class="refs">
