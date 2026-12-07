@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Breadcrumbs: check this post",
+  "short_name": "Breadcrumbs",
+  "version": "0.1.0",
+  "description": "Before you share on Instagram, see what your photo and caption could give away, and how to change it.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.instagram.com/*"
+      ],
+      "js": [
+        "dist/content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "background": {
+    "service_worker": "dist/background.js"
+  },
+  "host_permissions": [
+    "http://127.0.0.1:5173/*"
+  ],
+  "action": {
+    "default_title": "Check this post with Breadcrumbs"
+  }
+}

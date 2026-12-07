@@ -1,0 +1,122 @@
+<!doctype html>
+<!--
+  Test fixture: a stand-in for Instagram's web composer, shaped like the real
+  one (a role="dialog", a file input that accepts photos and videos and is
+  cleared after reading, a crop step that shows the photo as a blob: background,
+  and a Lexical-style contenteditable caption box). Tests serve it at
+  https://www.instagram.com/ so the extension's content script runs on it.
+  ?missed  simulates the extension not seeing the file pick (photo only in the DOM).
+  ?canvas  also draws the photo on a canvas, so it can't be read back from the page.
+  ?blind   simulates Instagram changing its page so the composer isn't recognised.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Instagram (test fixture)</title>
+<style>
+  body { margin: 0; font: 14px system-ui, sans-serif; background: #fff; }
+  nav { position: fixed; left: 0; top: 0; bottom: 0; width: 220px; border-right: 1px solid #dbdbdb; padding: 24px; }
+  nav button { display: block; margin: 8px 0; padding: 10px; border: 0; background: none; font-size: 16px; cursor: pointer; }
+  main { margin-left: 260px; padding: 40px; color: #737373; }
+  .backdrop { position: fixed; inset: 0; background: rgb(0 0 0 / 0.65); display: grid; place-items: center; }
+  [role="dialog"] { background: #fff; border-radius: 12px; width: min(860px, 80vw); height: min(560px, 80vh); display: flex; flex-direction: column; overflow: hidden; }
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid #dbdbdb; font-weight: 600; }
+  .bar button { border: 0; background: none; color: #0095f6; font-weight: 600; cursor: pointer; }
+  .stage { flex: 1; display: flex; min-height: 0; }
+  .pick { flex: 1; display: grid; place-items: center; text-align: center; }
+  .crop { flex: 1; background-size: cover; background-position: center; }
+  .share { flex: 1; display: flex; }
+  .share img { width: 60%; object-fit: cover; }
+  .side { flex: 1; padding: 16px; }
+  [contenteditable] { min-height: 160px; outline: none; border-bottom: 1px solid #efefef; }
+  [contenteditable]:empty::before { content: attr(aria-label); color: #a8a8a8; }
+  .close { position: fixed; z-index: 1; top: 14px; right: 20px; color: #fff; font-size: 28px; background: none; border: 0; cursor: pointer; }
+  .blue { background: #0095f6; color: #fff; border: 0; border-radius: 8px; padding: 8px 16px; font-weight: 600; cursor: pointer; }
+</style>
+</head>
+<body>
+<nav>
+  <b>Instagram</b>
+  <button id="create">＋ Create</button>
+</nav>
+<main>Feed (not read by Breadcrumbs). <p class="feed-caption">Someone else's caption: every Tuesday at the Rivermere studio!</p></main>
+<div id="layer"></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const missed = q.has('missed') || q.has('canvas');
+  const canvas = q.has('canvas');
+  const blind = q.has('blind');
+  document.documentElement.dataset.breadcrumbsTest = '1';
+  const layer = document.getElementById('layer');
+  let url = null;
+
+  function close() {
+    layer.replaceChildren();
+  }
+
+  function open() {
+    layer.innerHTML = `
+      <button class="close" aria-label="Close">×</button>
+      <div class="backdrop">
+        <div role="${blind ? 'presentation' : 'dialog'}" aria-label="Create new post">
+          <div class="bar"><span></span><span>Create new post</span><span></span></div>
+          <div class="stage">
+            <div class="pick">
+              <form enctype="multipart/form-data" method="POST" role="presentation">
+                <p>Drag photos and videos here</p>
+                <button type="button" class="blue" id="select">Select from computer</button>
+                <input accept="${blind ? 'image/*' : 'image/avif,image/jpeg,image/png,image/heic,image/heif,video/mp4,video/quicktime'}" multiple type="file" style="display:none">
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    layer.querySelector('.close').onclick = close;
+    const input = layer.querySelector('input');
+    layer.querySelector('#select').onclick = () => input.click();
+    input.addEventListener('change', () => {
+      const files = [...input.files];
+      input.value = ''; // Instagram clears the input after reading it
+      if (files.length) crop(files);
+    });
+    if (missed) {
+      // Photo arrives without a change event the extension could see.
+      fetch('/fixture-photo.jpg').then((r) => r.blob()).then((b) => crop([new File([b], 'x.jpg', { type: 'image/jpeg' })]));
+    }
+  }
+
+  function crop(files) {
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(files[0]);
+    const dialog = layer.querySelector('[aria-label="Create new post"]');
+    dialog.querySelector('.bar').innerHTML = `<button id="back">Back</button><span>Crop</span><button id="next">Next</button>`;
+    const stage = dialog.querySelector('.stage');
+    if (canvas) {
+      stage.innerHTML = `<canvas class="crop"></canvas>`;
+      const c = stage.firstElementChild, img = new Image();
+      img.onload = () => { c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0); URL.revokeObjectURL(url); };
+      img.src = url;
+    } else {
+      stage.innerHTML = `<div class="crop"></div>`;
+      stage.firstElementChild.style.backgroundImage = `url("${url}")`;
+    }
+    dialog.querySelector('#back').onclick = () => { close(); open(); };
+    dialog.querySelector('#next').onclick = () => share(files);
+  }
+
+  function share(files) {
+    const dialog = layer.querySelector('[aria-label="Create new post"]');
+    dialog.querySelector('.bar').innerHTML = `<button id="back">Back</button><span>Create new post</span><button id="sharebtn">Share</button>`;
+    const stage = dialog.querySelector('.stage');
+    stage.innerHTML = `<div class="share"><img alt="" src="${url}"><div class="side"><div aria-label="Write a caption..." contenteditable="true" ${blind ? '' : 'role="textbox"'} spellcheck="true" data-lexical-editor="true"></div></div></div>`;
+    dialog.querySelector('#back').onclick = () => crop(files);
+    dialog.querySelector('#sharebtn').onclick = () => { window.__shared = true; close(); };
+  }
+
+  document.getElementById('create').onclick = open;
+  // Like Instagram's keyboard shortcuts: counts key presses that reach the page.
+  window.__pageKeys = 0;
+  document.addEventListener('keydown', () => window.__pageKeys++);
+</script>
+</body>
+</html>

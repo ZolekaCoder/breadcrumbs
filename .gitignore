@@ -1,0 +1,18 @@
+node_modules
+dist
+extension/dist
+data/*.db*
+retailer/data/*.db*
+.env
+test-results
+*.log
+.env.local
+.env.*.local
+
+# Downloaded AI models
+.cache/
+
+# Local machine files
+.DS_Store
+.claude/settings.local.json
+.impeccable/hook.cache.json
