@@ -3,6 +3,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { repaint, warmUp } from './repaint.ts';
 import { remake } from './remake.ts';
+import { mountAccess } from './access.ts';
 import type { Connect, Plugin } from 'vite';
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
@@ -521,6 +522,7 @@ async function locate(req: IncomingMessage, res: ServerResponse) {
 }
 
 const mount = (middlewares: Connect.Server) => {
+  mountAccess(middlewares); // a no-op unless ACCESS_CODE is set (hosted copies)
   void warmUp().catch(() => {});
   middlewares.use('/api/repaint', (req, res) => void repaint(req, res));
   middlewares.use('/api/remake', (req, res) => void remake(req, res));

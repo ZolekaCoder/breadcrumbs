@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<title>Breadcrumbs · Slay Hacks submission</title>
+<style>
+  @font-face { font-family: "Caprasimo"; src: url("../../public/fonts/caprasimo-400-latin.woff2") format("woff2"); }
+  @font-face { font-family: "Figtree"; font-weight: 300 900; src: url("../../public/fonts/figtree-latin.woff2") format("woff2"); }
+  @page { size: A4; margin: 16mm 17mm 15mm; }
+  :root { --yellow: #fee742; --ink: #1d1a16; --soft: #3b2a14; --cream: #fbf1dc; --plum: #4e1f45; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 10pt/1.42 "Figtree", system-ui, sans-serif; color: var(--ink); }
+  h1, h2, h3 { font-family: "Caprasimo", Georgia, serif; font-weight: 400; margin: 0; line-height: 1.08; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 15pt; }
+  li { margin-bottom: 3pt; }
+  b { font-weight: 750; }
+
+  .cover {
+    margin: 0 0 14pt;
+    padding: 15pt 18pt 13pt;
+    background: var(--yellow);
+    border: 2pt solid var(--ink);
+    border-radius: 14pt;
+  }
+  .wordmark { font-family: "Caprasimo", serif; font-size: 15pt; margin-bottom: 10pt; }
+  .cover h1 { font-size: 24pt; max-width: 16ch; }
+  .cover .lede { margin: 8pt 0 0; font-size: 11.5pt; font-weight: 500; color: var(--soft); max-width: 52ch; }
+  .meta { margin-top: 10pt; font-size: 9pt; font-weight: 600; }
+
+  h2 { font-size: 15pt; margin: 12pt 0 5pt; }
+  h2:first-of-type { margin-top: 0; }
+  h3 { font-size: 11.5pt; margin: 8pt 0 3pt; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16pt; }
+  .chip {
+    display: inline-block;
+    padding: 1pt 6pt;
+    border-radius: 5pt;
+    background: var(--plum);
+    color: var(--cream);
+    font-size: 8.8pt;
+    font-weight: 650;
+  }
+  .quote {
+    margin: 6pt 0 9pt;
+    padding: 9pt 12pt;
+    background: var(--cream);
+    border: 1.5pt solid var(--ink);
+    border-radius: 10pt;
+    font-size: 10.6pt;
+  }
+  .safety {
+    margin-top: 8pt;
+    padding: 10pt 13pt 4pt;
+    background: var(--cream);
+    border: 2pt solid var(--ink);
+    border-radius: 12pt;
+  }
+  .safety h2 { margin-top: 0; }
+  .caption { font-size: 8.8pt; color: var(--soft); margin-top: 3pt; }
+  table { width: 100%; border-collapse: collapse; margin: 2pt 0 8pt; font-size: 9.4pt; }
+  th, td { text-align: left; vertical-align: top; padding: 4pt 6pt; border-bottom: 1pt solid rgb(29 26 22 / 0.25); }
+  th { font-weight: 750; border-bottom: 1.5pt solid var(--ink); }
+  td:first-child { font-weight: 700; width: 30%; }
+  .page-break { break-before: page; }
+  svg { display: block; width: 92%; margin: 0 auto; height: auto; }
+  .foot { margin-top: 10pt; font-size: 8.6pt; color: var(--soft); }
+</style>
+</head>
+<body>
+
+<!-- ============ PAGE 1 ============ -->
+<section class="cover">
+  <div class="wordmark">breadcrumbs</div>
+  <h1>What if you’re posting more than you realise?</h1>
+  <p class="lede">Breadcrumbs spots the clues in a photo and caption that could give away where you are, before you share them. You keep the post you wanted, minus the clues.</p>
+  <p class="meta">Slay Hacks submission · December 2026 · github.com/ZolekaCoder/breadcrumbs</p>
+</section>
+
+<h2>The submission</h2>
+<p>Breadcrumbs reads one photo and its caption the way a stranger might. It points to each revealing detail, explains what the details could add up to, and helps you fix them. <b>It never blocks a post: you always decide what to share, and when.</b></p>
+<div class="two">
+  <div>
+    <h3>The web app</h3>
+    <ul>
+      <li><b>Spot the clues:</b> each one pinned on the photo or highlighted in the caption.</li>
+      <li><b>What they reveal:</b> how clues combine, and how sure someone could be.</li>
+      <li><b>Make it safer:</b> crop, blur or erase each clue, or an AI remake that keeps you exactly as you are. Download a copy with no hidden data.</li>
+      <li><b>A safer caption</b> and advice on <b>when to post</b>.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>The Chrome extension</h3>
+    <ul>
+      <li><b>“Check this post”</b> runs inside Instagram’s web composer.</li>
+      <li>Reads only the draft you’re making, and checks it only when you click.</li>
+      <li>Results are tied to the exact draft and marked out of date if you change it.</li>
+      <li>Clues, fixes, a safer caption and an optional safer photo. It never posts or edits your draft.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>The story behind it</h2>
+<p>Most of us know not to post our home address. Far fewer of us notice the smaller details: the studio logo in the mirror, the class timetable on the wall, the church spire through the window, or a caption that says <i>“Wednesday 6pm, thanks Maya!”</i>.</p>
+<div class="quote">On their own, these details say very little. Put together, they can tell a stranger <b>where you’ll be next Wednesday at 6pm</b>. Those are the breadcrumbs.</div>
+<p>Creators post from the same places every week. Young people share their routines without thinking twice. Parents post the first-day-of-school photo with the crest on the jumper and the school gate behind it. None of them are doing anything wrong, and the answer isn’t to stop sharing. The answer is to <b>see what a stranger would see</b>, while there’s still time to change it.</p>
+<p>So we built a checker that treats a post as a scene full of clues. It reasons about how clues combine, shows exactly where each one is, and offers edits you can preview. Our demo uses a made-up studio, <span class="chip">Rivermere Pilates</span>, so no real place or person is ever exposed.</p>
+
+<!-- ============ PAGE 2 ============ -->
+<h2 class="page-break">Architecture</h2>
+<p>Everything runs from a small local server. The browser and the extension never talk to AI services directly: they send one photo and caption to the Breadcrumbs server, which calls Claude, Gemini or the erase model and sends back only the result.</p>
+
+<svg viewBox="0 0 760 450" role="img" aria-label="Breadcrumbs architecture" font-family="Figtree, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d1a16"/></marker>
+  </defs>
+  <!-- browser column -->
+  <rect x="12" y="12" width="236" height="426" rx="14" fill="#fbf1dc" stroke="#1d1a16" stroke-width="2"/>
+  <text x="130" y="40" text-anchor="middle" font-family="Caprasimo, serif" font-size="17" fill="#1d1a16">Your browser</text>
+
+  <rect x="28" y="58" width="204" height="150" rx="10" fill="#fff" stroke="#1d1a16" stroke-width="1.5"/>
+  <text x="44" y="82" font-size="13.5" font-weight="700" fill="#1d1a16">Web app (React)</text>
+  <text x="44" y="102" font-size="11" fill="#3b2a14">Upload one photo + caption</text>
+  <text x="44" y="118" font-size="11" fill="#3b2a14">Reads hidden time and GPS</text>
+  <text x="44" y="132" font-size="11" fill="#3b2a14">data here, never uploads it</text>
+  <text x="44" y="150" font-size="11" fill="#3b2a14">Crop and blur on a canvas</text>
+  <text x="44" y="168" font-size="11" fill="#3b2a14">Download re-encoded, so no</text>
+  <text x="44" y="182" font-size="11" fill="#3b2a14">hidden data is left in it</text>
+
+  <rect x="28" y="226" width="204" height="196" rx="10" fill="#fff" stroke="#1d1a16" stroke-width="1.5"/>
+  <text x="44" y="250" font-size="13.5" font-weight="700" fill="#1d1a16">Chrome extension</text>
+  <text x="44" y="268" font-size="11" fill="#3b2a14">on instagram.com</text>
+  <rect x="40" y="280" width="180" height="62" rx="8" fill="#fee742" stroke="#1d1a16" stroke-width="1.2"/>
+  <text x="52" y="300" font-size="11.5" font-weight="700" fill="#1d1a16">Content script + panel</text>
+  <text x="52" y="316" font-size="10.5" fill="#3b2a14">reads the active draft only;</text>
+  <text x="52" y="331" font-size="10.5" fill="#3b2a14">sealed shadow-root panel</text>
+  <rect x="40" y="352" width="180" height="58" rx="8" fill="#fee742" stroke="#1d1a16" stroke-width="1.2"/>
+  <text x="52" y="372" font-size="11.5" font-weight="700" fill="#1d1a16">Background worker</text>
+  <text x="52" y="388" font-size="10.5" fill="#3b2a14">the only part that uses the</text>
+  <text x="52" y="402" font-size="10.5" fill="#3b2a14">network (Instagram blocks it)</text>
+  <path d="M130 342 V352" stroke="#1d1a16" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <!-- server column -->
+  <rect x="290" y="90" width="210" height="270" rx="14" fill="#fee742" stroke="#1d1a16" stroke-width="2"/>
+  <text x="395" y="118" text-anchor="middle" font-family="Caprasimo, serif" font-size="17" fill="#1d1a16">Breadcrumbs server</text>
+  <text x="395" y="136" text-anchor="middle" font-size="10.5" fill="#3b2a14">local, 127.0.0.1 (Vite + Node)</text>
+  <rect x="306" y="152" width="178" height="56" rx="8" fill="#fff" stroke="#1d1a16" stroke-width="1.2"/>
+  <text x="318" y="174" font-size="12" font-weight="700" fill="#1d1a16">/api/analyze</text>
+  <text x="318" y="192" font-size="10.5" fill="#3b2a14">clues, fixes, safer caption</text>
+  <rect x="306" y="216" width="178" height="56" rx="8" fill="#fff" stroke="#1d1a16" stroke-width="1.2"/>
+  <text x="318" y="238" font-size="12" font-weight="700" fill="#1d1a16">/api/remake</text>
+  <text x="318" y="256" font-size="10.5" fill="#3b2a14">AI remake of the background</text>
+  <rect x="306" y="280" width="178" height="62" rx="8" fill="#fff" stroke="#1d1a16" stroke-width="1.2"/>
+  <text x="318" y="302" font-size="12" font-weight="700" fill="#1d1a16">/api/repaint</text>
+  <text x="318" y="318" font-size="10.5" fill="#3b2a14">erase spots with LaMa,</text>
+  <text x="318" y="333" font-size="10.5" fill="#3b2a14">a model on this machine</text>
+
+  <!-- browser -> server arrows -->
+  <path d="M232 132 H290" stroke="#1d1a16" stroke-width="1.5" marker-end="url(#a)"/>
+  <path d="M220 381 H262 V250 H290" fill="none" stroke="#1d1a16" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="261" y="124" text-anchor="middle" font-size="9.5" fill="#3b2a14">1 photo</text>
+  <text x="270" y="400" text-anchor="middle" font-size="9.5" fill="#3b2a14">1 draft</text>
+
+  <!-- AI services -->
+  <rect x="548" y="120" width="200" height="88" rx="12" fill="#4e1f45" stroke="#1d1a16" stroke-width="2"/>
+  <text x="564" y="146" font-size="13.5" font-weight="700" fill="#fbf1dc">Anthropic Claude</text>
+  <text x="564" y="164" font-size="10.5" fill="#f1c7e4">finds clues (structured output)</text>
+  <text x="564" y="180" font-size="10.5" fill="#f1c7e4">web search: web app only,</text>
+  <text x="564" y="195" font-size="10.5" fill="#f1c7e4">never from the extension</text>
+  <rect x="548" y="222" width="200" height="72" rx="12" fill="#4e1f45" stroke="#1d1a16" stroke-width="2"/>
+  <text x="564" y="248" font-size="13.5" font-weight="700" fill="#fbf1dc">Google Gemini</text>
+  <text x="564" y="266" font-size="10.5" fill="#f1c7e4">optional AI remake, only</text>
+  <text x="564" y="281" font-size="10.5" fill="#f1c7e4">when you ask (~US$0.05)</text>
+  <path d="M484 180 H548" stroke="#1d1a16" stroke-width="1.5" marker-end="url(#a)"/>
+  <path d="M484 244 H548" stroke="#1d1a16" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <text x="548" y="330" font-size="11" font-weight="700" fill="#1d1a16">Sent: the resized photo with</text>
+  <text x="548" y="345" font-size="11" font-weight="700" fill="#1d1a16">its hidden data removed, and</text>
+  <text x="548" y="360" font-size="11" font-weight="700" fill="#1d1a16">the caption. Nothing is posted.</text>
+</svg>
+<p class="caption">Keys for Claude and Gemini live only on the server, in a local file that is never committed. The extension asks for one permission: to reach the local server.</p>
+
+
+<section class="safety">
+  <h2>Built so it can’t be turned against people</h2>
+  <p>A tool that finds location clues could help a stalker as easily as it protects a creator. We designed Breadcrumbs so it is useful for checking <b>your own post</b>, and awkward for watching someone else.</p>
+  <ul>
+    <li><b>One picture at a time.</b> You upload a single photo you already have. There is no way to paste a profile, scan a feed, follow an account or check many photos in bulk, so it can’t build a picture of someone over time.</li>
+    <li><b>We never release details of people’s pictures.</b> Breadcrumbs doesn’t publish, share or keep the photos it checks, or what it finds in them. Results are shown only to the person checking, written to them as “you”.</li>
+    <li><b>Hidden data stays put.</b> The photo’s time and GPS data are read in your browser and stripped before anything is sent.</li>
+    <li><b>The extension doesn’t guess.</b> It never infers an address, names a place that isn’t visible, or looks up venues or accounts. It only says what to remove.</li>
+    <li><b>No real people in demos.</b> Rivermere Pilates, Maya and every example name are made up.</li>
+  </ul>
+  <p>The web app’s “What they reveal” step does search public listings for names visible in your photo, to show you what a stranger could find. It only works on the one photo you upload, and keeping that step to an area rather than an exact address is first on our future-work list.</p>
+</section>
+
+<!-- ============ PAGE 3 ============ -->
+<h2 class="page-break">Challenges</h2>
+<table>
+  <tr><th>Challenge</th><th>What we did</th></tr>
+  <tr><td>A “safer” photo nobody would post</td><td>Blur and cover boxes made photos look broken. We tried LaMa erasing in the browser, but its 208 MB model was too slow to download, so we moved it to the server. For a truly postable result we added an AI remake with Gemini: people stay exactly as they are and only the background clues change.</td></tr>
+  <tr><td>Instagram blocks outside connections</td><td>Instagram’s security rules stop a page script reaching our server. The extension’s background worker makes the call instead, so the page never does.</td></tr>
+  <tr><td>Instagram rebuilds its composer</td><td>The post dialog is redrawn between steps. We capture the photo when it is chosen, recover it from the preview if we missed it, and fall back to choosing it in the panel.</td></tr>
+  <tr><td>Results must match the draft</td><td>Each check is tied to a fingerprint (SHA-256) of the photo plus the caption. Change either one and the result is marked out of date; a late answer for an older draft is dropped, never shown as current.</td></tr>
+  <tr><td>Flagging too much</td><td>Early checks flagged sunlight and shadows. We tightened the instructions so only details that help a stranger find a place or routine are flagged.</td></tr>
+  <tr><td>“Couldn’t reach the service”</td><td>The server listened on IPv6 while Chrome used IPv4. Binding everything to 127.0.0.1 fixed it.</td></tr>
+  <tr><td>Sharing the screen with Instagram</td><td>The panel lives in a sealed shadow root, keeps its keys and clicks to itself, and slides Instagram’s composer aside so its Next and Share buttons stay visible.</td></tr>
+</table>
+
+<h2>What we tested</h2>
+<p>We wrote a stand-in Instagram composer with Instagram’s real security rules and ran automated browser tests against it: 12 checks for capturing the draft, 18 for checking, 14 for the manual fallback and 18 for the safer photo, all passing. Capturing and checking were also confirmed on live Instagram without publishing anything.</p>
+
+<h2>Built with</h2>
+<p>Vite 8 · React 19 · TypeScript · Claude (claude-opus-5-5, adaptive thinking, structured output validated with zod) · Gemini image editing · LaMa through onnxruntime-node · exifr · Chrome Manifest V3, bundled with rolldown · Playwright for testing.</p>
+
+<h2>Future work</h2>
+<div class="two">
+  <ul>
+    <li><b>Area, not address.</b> Make “What they reveal” stop at the neighbourhood, never a street address.</li>
+    <li><b>Videos and carousels.</b> Check every frame and every photo in a post, still one post at a time.</li>
+    <li><b>On your phone.</b> A share-sheet app, where most posts are made.</li>
+    <li><b>On-device checks.</b> Run more of the analysis locally so photos never leave the device.</li>
+  </ul>
+  <ul>
+    <li><b>Post-after-you-leave reminders.</b> Let people pick a time and get a nudge.</li>
+    <li><b>More platforms.</b> TikTok, Facebook and X composers.</li>
+    <li><b>Hosting and privacy policy.</b> Deploy with a written retention policy and no stored photos.</li>
+    <li><b>Test with real users,</b> especially parents and young people, including screen readers.</li>
+  </ul>
+</div>
+
+<div class="quote"><b>Share the moment, not the location.</b> Breadcrumbs points things out. You decide what to post, and when.</div>
+
+</body>
+</html>

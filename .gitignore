@@ -16,3 +16,4 @@ test-results
 .DS_Store
 .claude/settings.local.json
 .impeccable/hook.cache.json
+*.tsbuildinfo

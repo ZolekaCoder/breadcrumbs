@@ -18,5 +18,6 @@ export default defineConfig({
   // One fixed address for the app and the browser extension. "localhost" can
   // land on IPv6 only, which Chrome's extension can't reach on IPv4.
   server: { host: '127.0.0.1', port: 5173, strictPort: true },
-  preview: { host: '127.0.0.1', port: 4173 },
+  // Hosted copies are served by `vite preview`; allow the host's address.
+  preview: { host: '127.0.0.1', port: 4173, allowedHosts: ['.onrender.com'] },
 });

@@ -14,6 +14,7 @@ type Status = 'idle' | 'loading' | 'done';
 const phases = ['Spot the clues', 'What they reveal', 'Make it safer'];
 
 const errorText: Record<string, string> = {
+  locked: 'This copy of Breadcrumbs is private. Open it with the link you were given, or try the Pilates example.',
   busy: 'Breadcrumbs is busy right now. Please try again in a moment.',
   declined: 'This photo couldn’t be checked. Try a different photo.',
   'too-large': 'That photo is too large to check. Try a smaller one.',

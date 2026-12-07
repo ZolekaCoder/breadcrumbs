@@ -103,6 +103,16 @@ npm run build:ext
 3. Keep `npm run dev` running. The extension talks to it at `127.0.0.1:5173`.
 4. Open instagram.com, start a new post, and press **See the clues**.
 
+### Deploy it for free (Render)
+
+The repo includes a [Render](https://render.com) Blueprint (`render.yaml`) for the free plan.
+
+1. On Render, choose **New → Blueprint** and connect this GitHub repo.
+2. When asked, fill in `ANTHROPIC_API_KEY`, `ACCESS_CODE` (any phrase you choose) and, optionally, `GEMINI_API_KEY`.
+3. Share the link as `https://<your-app>.onrender.com/unlock?code=<ACCESS_CODE>`.
+
+Every check is billed to your own API accounts, so the app's API only works for people who open that unlock link, with a limit of 60 requests an hour each. The Pilates example works for everyone. The free plan has 512 MB of memory, so the LaMa erase model is off online (Crop and Blur still work), and the app sleeps after 15 minutes idle, so the first visit takes about a minute.
+
 ## Where your data goes
 
 | What | Where it goes | Kept? |

@@ -1,0 +1,22 @@
+# Render Blueprint: the Breadcrumbs web app on Render's free plan.
+# Free instances have 512 MB of memory and sleep after 15 minutes idle,
+# so the LaMa erase model is switched off (ERASE_MODEL=off).
+services:
+  - type: web
+    name: breadcrumbs
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npx vite preview --host 0.0.0.0 --port $PORT --strictPort
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: ERASE_MODEL
+        value: "off"
+      # Set these three yourself in the Render dashboard (never commit them):
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ACCESS_CODE
+        sync: false

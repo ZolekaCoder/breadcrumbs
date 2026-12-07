@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<title>Breadcrumbs: Project Report</title>
+<style>
+  @page { size: A4; margin: 18mm 19mm 17mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 10.2pt/1.33 "Charter", "Georgia", "Times New Roman", serif; color: #000; text-align: justify; hyphens: auto; }
+  h1, h2, h3 { font-weight: 700; text-align: left; margin: 0; }
+  h2 { font-size: 11.5pt; margin: 9pt 0 3pt; }
+  h3 { font-size: 10.5pt; font-style: italic; font-weight: 700; margin: 7pt 0 2pt; }
+  p { margin: 0 0 5pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
+  li { margin-bottom: 2pt; }
+
+  .title { text-align: center; margin-bottom: 10pt; }
+  .title h1 { font-size: 16pt; line-height: 1.25; text-align: center; margin-bottom: 6pt; }
+  .title p { margin: 0; text-align: center; }
+  .title .sub { font-size: 11pt; margin-bottom: 6pt; }
+  .title .people { font-size: 10pt; line-height: 1.45; }
+  .rule { border: 0; border-top: 0.75pt solid #000; margin: 8pt 0; }
+
+  .abstract { margin: 0 14mm 6pt; font-size: 9.8pt; }
+  .abstract b { display: block; text-align: center; margin-bottom: 3pt; }
+  .keywords { margin: 0 14mm; font-size: 9.6pt; }
+
+  figure { margin: 6pt 0 8pt; }
+  figure svg { display: block; width: 78%; margin: 0 auto; height: auto; }
+  figcaption, .tcaption { font-size: 9.4pt; text-align: center; margin-top: 3pt; }
+  .tcaption { margin: 4pt 0 3pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.2pt; line-height: 1.3; text-align: left; margin-bottom: 6pt; }
+  th, td { padding: 3pt 5pt; vertical-align: top; }
+  thead th { border-top: 1pt solid #000; border-bottom: 0.75pt solid #000; }
+  tbody tr:last-child td { border-bottom: 1pt solid #000; }
+  td:first-child { width: 27%; }
+  .refs p { padding-left: 16pt; text-indent: -16pt; font-size: 9.4pt; text-align: left; margin-bottom: 3pt; }
+  .break { break-before: page; }
+</style>
+</head>
+<body>
+
+<div class="title">
+  <h1>Breadcrumbs: Detecting Location-Revealing Clues in Social Media Posts Before Publication</h1>
+  <p class="sub">Project Report · Slay Hacks 2026</p>
+  <p class="people">[Author name] ([Student number])<br />Department of Computer Science, University of Cape Town<br />Repository: github.com/ZolekaCoder/breadcrumbs · 8 December 2026</p>
+</div>
+<hr class="rule" />
+
+<div class="abstract">
+  <b>Abstract</b>
+  People routinely disclose their location and routines on social media through details that appear harmless in isolation, such as a studio logo, a timetable on a wall or a weekly class time in a caption. Combined, these details can allow a stranger to infer where a person will be and when. This report presents Breadcrumbs, a system that analyses a single photograph and its caption before publication, identifies location-revealing clues, explains what they could reveal in combination, and offers edits that remove them while preserving the post. The system comprises a web application and a Chrome extension that operates inside Instagram’s post composer. It uses a large language model for clue detection and image models for remediation. Misuse mitigation was treated as a design requirement: the system processes one user-supplied image at a time, retains nothing, and returns results only to the person checking.
+</div>
+<p class="keywords"><i>Keywords:</i> privacy, social media, location inference, multimodal language models, image inpainting, browser extensions.</p>
+<hr class="rule" />
+
+<h2>1. Introduction</h2>
+<p>Advice on posting safely usually concerns obvious disclosures such as a home address or the GPS coordinates stored in a photograph. Less attention is given to aggregation: the way several ordinary details, each innocuous, combine into a precise inference. A photograph taken in a fitness studio may show the studio’s name, a class timetable and a recognisable landmark through a window, while its caption names an instructor and a weekday. Together these reveal a place and a recurring time.</p>
+<p>The aim of this project was to build a tool that lets a person see their post as a stranger would, before sharing it, without discouraging sharing itself. The objectives were to (i) detect location- and routine-revealing clues across image and caption together; (ii) explain how the clues combine and how certain an inference would be; (iii) provide edits that remove clues while keeping the post usable; and (iv) deliver the check at the point of posting. The intended users are content creators who post regularly from the same venues, young people, and parents sharing photographs of their children.</p>
+
+<h2>2. System Design</h2>
+<h3>2.1 Architecture</h3>
+<p>Breadcrumbs consists of a React web application, a Manifest V3 Chrome extension and a Node.js server that runs as middleware within the Vite server (Figure 1). Clients never contact model providers directly. They send one image and caption to the Breadcrumbs server, which holds the API credentials and returns only structured results.</p>
+
+
+<h3>2.2 Clue detection</h3>
+<p>The analysis endpoint sends the image and caption to Claude (claude-opus-5-5) and constrains its response to a schema validated with Zod. Each clue records its source (photo or caption), a label, an explanation, a suggested fix, and either a normalised bounding box or the exact caption phrase, so that it can be marked precisely in the interface. The web application additionally asks the model to state what the clues reveal in combination and how certain each inference is.</p>
+<figure>
+<svg viewBox="0 0 760 372" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="System architecture">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#000"/></marker></defs>
+  <g fill="none" stroke="#000" stroke-width="1.2">
+    <rect x="10" y="10" width="236" height="352" rx="4" stroke-dasharray="5 3"/>
+    <rect x="26" y="42" width="204" height="132" rx="3"/>
+    <rect x="26" y="190" width="204" height="160" rx="3"/>
+    <rect x="38" y="236" width="180" height="48" rx="3"/>
+    <rect x="38" y="294" width="180" height="46" rx="3"/>
+    <rect x="290" y="70" width="210" height="246" rx="4" stroke-width="1.6"/>
+    <rect x="304" y="112" width="182" height="54" rx="3"/>
+    <rect x="304" y="176" width="182" height="54" rx="3"/>
+    <rect x="304" y="240" width="182" height="60" rx="3"/>
+    <rect x="546" y="104" width="204" height="78" rx="3"/>
+    <rect x="546" y="196" width="204" height="62" rx="3"/>
+  </g>
+  <g stroke="#000" stroke-width="1.2" fill="none">
+    <path d="M230 108 H290" marker-end="url(#ar)"/>
+    <path d="M218 317 H262 V203 H290" marker-end="url(#ar)"/>
+    <path d="M128 284 V294" marker-end="url(#ar)"/>
+    <path d="M486 139 H546" marker-end="url(#ar)"/>
+    <path d="M486 203 H546" marker-end="url(#ar)"/>
+  </g>
+  <g fill="#000" font-size="12.5">
+    <text x="128" y="30" text-anchor="middle" font-weight="700">Client (user’s browser)</text>
+    <text x="38" y="62" font-weight="700">Web application (React)</text>
+    <text x="38" y="80" font-size="11">One photograph and caption</text>
+    <text x="38" y="96" font-size="11">EXIF time/GPS read locally,</text>
+    <text x="38" y="110" font-size="11">never transmitted</text>
+    <text x="38" y="128" font-size="11">Crop and blur on canvas</text>
+    <text x="38" y="144" font-size="11">Export re-encoded, so no</text>
+    <text x="38" y="158" font-size="11">metadata remains</text>
+    <text x="38" y="210" font-weight="700">Chrome extension (MV3)</text>
+    <text x="38" y="226" font-size="11">on instagram.com</text>
+    <text x="48" y="254" font-size="11" font-weight="700">Content script and panel</text>
+    <text x="48" y="270" font-size="10.5">reads the active draft only</text>
+    <text x="48" y="312" font-size="11" font-weight="700">Background service worker</text>
+    <text x="48" y="328" font-size="10.5">sole network access</text>
+    <text x="395" y="92" text-anchor="middle" font-weight="700">Breadcrumbs server</text>
+    <text x="395" y="105" text-anchor="middle" font-size="10.5">Node.js, Vite middleware</text>
+    <text x="316" y="134" font-size="11.5" font-weight="700">/api/analyze</text>
+    <text x="316" y="152" font-size="10.5">clues, fixes, safer caption</text>
+    <text x="316" y="198" font-size="11.5" font-weight="700">/api/remake</text>
+    <text x="316" y="216" font-size="10.5">generative background edit</text>
+    <text x="316" y="262" font-size="11.5" font-weight="700">/api/repaint</text>
+    <text x="316" y="280" font-size="10.5">LaMa inpainting, run on</text>
+    <text x="316" y="293" font-size="10.5">the server (ONNX Runtime)</text>
+    <text x="558" y="126" font-weight="700">Anthropic Claude</text>
+    <text x="558" y="144" font-size="10.5">clue detection, structured output</text>
+    <text x="558" y="159" font-size="10.5">web search in the web app only,</text>
+    <text x="558" y="173" font-size="10.5">never from the extension</text>
+    <text x="558" y="218" font-weight="700">Google Gemini</text>
+    <text x="558" y="236" font-size="10.5">optional generative edit,</text>
+    <text x="558" y="250" font-size="10.5">on explicit request only</text>
+    <text x="260" y="100" text-anchor="middle" font-size="10">image</text>
+    <text x="272" y="335" text-anchor="middle" font-size="10">draft</text>
+  </g>
+</svg>
+<figcaption><b>Figure 1.</b> System architecture. Only a resized, metadata-free image and the caption leave the client.</figcaption>
+</figure>
+
+<h3>2.3 Remediation</h3>
+<p>Users choose an edit per clue: crop, blur or erase, or leaving the clue in place. Erasure uses LaMa, a large-mask inpainting model (Suvorov <i>et al.</i>, 2022), executed on the server. An optional generative edit using Google Gemini redraws the background with people unchanged and clues replaced by generic equivalents. All exports are re-encoded on a canvas, which removes embedded metadata.</p>
+<h3>2.4 Browser extension</h3>
+<p>The extension detects Instagram’s composer, captures the selected photograph and caption, and runs a check only on explicit request. Each result is bound to a draft key, the SHA-256 hash of the image bytes concatenated with the caption. If the draft changes, the result is marked out of date, and a response that arrives for a superseded draft is discarded. The panel is rendered in a closed shadow root so that the host page cannot read the draft displayed in it.</p>
+
+<h2>3. Ethical Considerations and Misuse Mitigation</h2>
+<p>A system that locates people from their photographs is dual-use: the capability that helps a creator remove clues could help a third party track someone. Mitigating misuse was therefore a design requirement rather than an afterthought.</p>
+<ul>
+  <li><b>One image at a time.</b> The system accepts a single photograph uploaded by the user. It provides no means to submit a profile, scan a feed, follow an account or process images in bulk, which prevents it from aggregating information about a person over time.</li>
+  <li><b>No release of personal data.</b> Breadcrumbs does not publish, share or store the images it analyses or the findings it produces. Results are displayed only to the person performing the check and are addressed to them in the second person.</li>
+  <li><b>Metadata minimisation.</b> Capture time and GPS coordinates are read in the browser and stripped before transmission.</li>
+  <li><b>Restricted scope at the point of posting.</b> The extension is instructed not to infer addresses, name places that are not visible, or perform venue or account lookups. It reports only what the user can remove. Draft content is held in memory only and never logged.</li>
+  <li><b>Fictional demonstration data.</b> All demonstration content uses an invented studio and invented names, so no real person or venue is exposed.</li>
+</ul>
+<p>One residual risk is acknowledged. The web application’s inference step may search public listings for names visible in the user’s own photograph, in order to show what a stranger could find. Its exposure is limited by the single-image constraint, and reducing its output to area-level precision is identified as future work.</p>
+
+<h2>4. Implementation Challenges</h2>
+<div style="break-inside: avoid"><p class="tcaption"><b>Table 1.</b> Principal challenges and their resolution.</p>
+<table>
+  <thead><tr><th>Challenge</th><th>Resolution</th></tr></thead>
+  <tbody>
+    <tr><td>Edited photographs were not usable</td><td>Blurring and covering degraded the image. Browser-side inpainting required a 208 MB model download and was moved to the server. A generative edit was added that preserves people and replaces only background clues.</td></tr>
+    <tr><td>Instagram’s Content Security Policy</td><td>The page’s policy blocks requests to external servers, so network calls are made by the extension’s background service worker.</td></tr>
+    <tr><td>Dynamic composer interface</td><td>Instagram rebuilds the composer between steps. The photograph is captured on selection, recovered from the preview if missed, and can be chosen manually as a fallback.</td></tr>
+    <tr><td>Consistency between draft and result</td><td>Results are keyed to a hash of the image and caption; changes mark results stale and late responses are discarded.</td></tr>
+    <tr><td>False positives</td><td>Early checks flagged lighting and shadows. The prompt was narrowed to details that help identify a place or routine.</td></tr>
+    <tr><td>Local connectivity</td><td>The development server listened on IPv6 only while Chrome connected over IPv4; all components were bound to 127.0.0.1.</td></tr>
+  </tbody>
+</table></div>
+
+<h2>5. Testing and Evaluation</h2>
+<p>Automated end-to-end tests were written in Playwright against a stand-in Instagram composer served with Instagram’s Content Security Policy. Four suites cover draft capture (12 checks), analysis and result binding (18), the manual fallback (14) and the safer-photo workflow (18); all checks pass. Draft capture and analysis were also verified manually on live Instagram without publishing any post. The generative edit was evaluated qualitatively on the demonstration image, where the studio name, timetable and landmark were replaced while the subjects were preserved. A formal user study has not yet been conducted.</p>
+
+<h2>6. Limitations and Future Work</h2>
+<ul>
+  <li>Restrict the web application’s inference step to area-level output, never a street address.</li>
+  <li>Support video and multi-image posts while keeping the one-post-at-a-time constraint.</li>
+  <li>Move more analysis on-device so that images need not leave the user’s phone or computer.</li>
+  <li>Provide a mobile share-sheet integration and reminders to post after leaving a location.</li>
+  <li>Conduct user studies with parents and young people, including assistive-technology users, and publish a data-retention policy before public deployment.</li>
+</ul>
+
+<h2>7. Conclusion</h2>
+<p>Breadcrumbs shows that a multimodal language model can identify location-revealing details across an image and its caption, explain how they combine, and support targeted edits at the moment of posting. By limiting the system to a single user-supplied image, retaining no data and constraining the extension’s output, the project aimed to deliver this protection without creating a tool for surveillance. The user remains in control of what is posted and when.</p>
+
+<h2>References</h2>
+<div class="refs">
+  <p>Anthropic (2026) <i>Claude API documentation</i>. Available at: https://docs.anthropic.com (Accessed: 8 December 2026).</p>
+  <p>Google (2026) <i>Chrome Extensions: Manifest V3</i>. Available at: https://developer.chrome.com/docs/extensions (Accessed: 8 December 2026).</p>
+  <p>Google (2026) <i>Gemini API documentation</i>. Available at: https://ai.google.dev (Accessed: 8 December 2026).</p>
+  <p>Suvorov, R. <i>et al.</i> (2022) ‘Resolution-robust large mask inpainting with Fourier convolutions’, <i>Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)</i>, pp. 2149–2159.</p>
+</div>
+
+</body>
+</html>

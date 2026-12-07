@@ -10,6 +10,7 @@ export type Remake =
   | { status: 'error'; message: string };
 
 const messages: Record<string, string> = {
+  locked: 'This copy of Breadcrumbs is private. Open it with the link you were given.',
   'not-configured': 'The AI remake isn’t set up on this server yet.',
   unavailable: 'The AI remake service turned the request down. Check the API key.',
   busy: 'The AI remake is busy right now. Try again in a minute.',

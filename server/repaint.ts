@@ -28,6 +28,12 @@ async function download() {
 
 /** Load the model, downloading it first if this server doesn't have it yet. */
 export function warmUp() {
+  // Small free hosts (512 MB) can't hold the model: ERASE_MODEL=off skips it, and
+  // the app falls back to its quick in-browser edits.
+  if (process.env.ERASE_MODEL === 'off') {
+    failed = true;
+    return Promise.reject(new Error('erase model switched off'));
+  }
   starting ??= (async () => {
     if (!existsSync(FILE)) await download();
     const s = await ort.InferenceSession.create(FILE, { graphOptimizationLevel: 'all' });
