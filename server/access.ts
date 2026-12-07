@@ -3,7 +3,8 @@
 // usable by anyone who finds the address.
 //
 // When ACCESS_CODE is set (it is not set for local development):
-// - visiting /unlock?code=<ACCESS_CODE> stores a cookie and opens the checker;
+// - visiting /unlock?code=<ACCESS_CODE> stores a cookie and opens the checker
+//   (the browser extension sends the code in an x-breadcrumbs-code header instead);
 // - /api/* answers 401 { error: 'locked' } without that cookie;
 // - each visitor gets at most RATE_LIMIT requests an hour.
 // The built-in Pilates example needs no API calls, so it works without the code.
@@ -64,7 +65,10 @@ export function mountAccess(middlewares: Connect.Server) {
       res.setHeader('Content-Type', 'application/json');
       res.end(JSON.stringify({ error }));
     };
-    if (!same(cookie(req.headers.cookie, COOKIE), expected)) return send(401, 'locked');
+    // The web app sends the cookie from /unlock; the browser extension sends the code itself.
+    const header = String(req.headers['x-breadcrumbs-code'] ?? '');
+    const ok = same(cookie(req.headers.cookie, COOKIE), expected) || (header !== '' && same(token(header), expected));
+    if (!ok) return send(401, 'locked');
     const ip = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '').split(',')[0].trim();
     if (req.method === 'POST' && overLimit(ip)) return send(429, 'busy');
     next();

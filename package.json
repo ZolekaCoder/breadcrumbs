@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "build:ext": "tsc -p extension && rolldown extension/src/content.ts --format iife --file extension/dist/content.js && rolldown extension/src/background.ts --format iife --file extension/dist/background.js"
+    "build:ext": "tsc -p extension && rolldown extension/src/content.ts --format iife --file extension/dist/content.js && rolldown extension/src/background.ts --format iife --file extension/dist/background.js && rolldown extension/src/options.ts --format iife --file extension/dist/options.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

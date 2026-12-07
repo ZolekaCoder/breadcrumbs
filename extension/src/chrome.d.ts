@@ -8,6 +8,13 @@ declare namespace chrome {
       ): void;
     };
     const lastError: { message?: string } | undefined;
+    function openOptionsPage(): Promise<void>;
+  }
+  namespace storage {
+    const local: {
+      get(keys: string[]): Promise<Record<string, unknown>>;
+      set(items: Record<string, unknown>): Promise<void>;
+    };
   }
   namespace action {
     const onClicked: { addListener(cb: (tab: { id?: number; url?: string }) => void): void };

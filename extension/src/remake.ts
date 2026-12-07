@@ -13,6 +13,7 @@ export type RemakeState =
   | { status: 'error'; key: string; variant: number; message: string };
 
 const errorText: Record<string, string> = {
+  locked: 'The online Breadcrumbs service needs its access code. Right-click the Breadcrumbs toolbar button, choose Options, and add it.',
   'not-configured': 'Safer photos aren’t set up on the Breadcrumbs service yet (it needs a Google AI key).',
   unavailable: 'The image service turned the request down. Check the Google AI key on the Breadcrumbs service.',
   billing: 'Safer photos need billing turned on for the Google AI account.',

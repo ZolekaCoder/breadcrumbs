@@ -3,7 +3,7 @@
 // draft here, and this sends it to the Breadcrumbs service, only when the
 // person asks for a check or a safer photo. Nothing is stored and nothing is
 // logged.
-import { API_BASE } from './config';
+import { loadSettings } from './config';
 
 type Photo = { image: string; mediaType: string; width: number; height: number };
 type Request =
@@ -19,12 +19,14 @@ const routes = {
 
 async function post(msg: Request) {
   const { path, body, timeout } = routes[msg.type](msg.body);
+  const { server, code } = await loadSettings();
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeout);
-    const r = await fetch(`${API_BASE}${path}`, {
+    const r = await fetch(`${server}${path}`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      // A hosted copy only answers people with its access code.
+      headers: { 'content-type': 'application/json', ...(code ? { 'x-breadcrumbs-code': code } : {}) },
       body: JSON.stringify(body),
       signal: controller.signal,
     });
@@ -37,7 +39,8 @@ async function post(msg: Request) {
   }
 }
 
-chrome.runtime.onMessage.addListener((msg: Request, _sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((msg: Request | { type: 'open-settings' }, _sender, sendResponse) => {
+  if (msg?.type === 'open-settings') return void chrome.runtime.openOptionsPage();
   if (msg?.type !== 'analyze' && msg?.type !== 'remake') return;
   void post(msg).then(sendResponse);
   return true; // respond asynchronously

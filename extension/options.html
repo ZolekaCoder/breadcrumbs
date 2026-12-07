@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<title>Breadcrumbs settings</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fee742; color: #1d1a16; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 520px; margin: 48px auto; padding: 28px 28px 24px; background: #fbf1dc; border: 2.5px solid #1d1a16; border-radius: 20px; box-shadow: 0 24px 48px -24px rgb(29 26 22 / 0.6); }
+  h1 { margin: 0 0 6px; font-size: 26px; }
+  p { margin: 0 0 18px; color: #3b2a14; }
+  fieldset { margin: 0 0 18px; padding: 0; border: 0; }
+  legend { margin-bottom: 8px; font-weight: 700; }
+  label { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
+  .field { display: block; margin-bottom: 16px; font-weight: 700; }
+  input[type="url"], input[type="text"] { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1.5px solid #1d1a16; border-radius: 12px; background: #fff; font: inherit; font-weight: 400; }
+  input:disabled { opacity: 0.5; }
+  .hint { display: block; margin-top: 4px; font-size: 13px; font-weight: 400; color: #3b2a14; }
+  button { padding: 12px 22px; border: 0; border-radius: 999px; background: #1d1a16; color: #fbf1dc; font: inherit; font-weight: 700; cursor: pointer; }
+  :focus-visible { outline: 3px solid #4e1f45; outline-offset: 3px; }
+  #status { display: inline-block; margin-left: 12px; font-weight: 600; }
+  #status.bad { color: #b3261e; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Breadcrumbs settings</h1>
+  <p>Choose where Breadcrumbs checks your posts. Only these settings are saved, never your photos or captions.</p>
+  <form id="form">
+    <fieldset>
+      <legend>Checking service</legend>
+      <label><input type="radio" name="where" value="local" /> On this computer (<code>npm run dev</code>)</label>
+      <label><input type="radio" name="where" value="online" /> Online copy on Render</label>
+    </fieldset>
+    <label class="field" for="server">Online address
+      <input id="server" type="url" placeholder="https://your-app.onrender.com" />
+      <span class="hint">The address Render gave your app, without anything after <code>.onrender.com</code>.</span>
+    </label>
+    <label class="field" for="code">Access code
+      <input id="code" type="text" autocomplete="off" spellcheck="false" />
+      <span class="hint">The ACCESS_CODE you set in Render.</span>
+    </label>
+    <button type="submit">Save</button><span id="status" role="status"></span>
+  </form>
+</main>
+<script src="dist/options.js"></script>
+</body>
+</html>

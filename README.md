@@ -100,8 +100,10 @@ npm run build:ext
 
 1. Open `chrome://extensions` and switch on **Developer mode**.
 2. Click **Load unpacked** and choose the `extension/` folder.
-3. Keep `npm run dev` running. The extension talks to it at `127.0.0.1:5173`.
+3. Keep `npm run dev` running. By default the extension talks to it at `127.0.0.1:5173`.
 4. Open instagram.com, start a new post, and press **See the clues**.
+
+**Using the online copy instead:** right-click the Breadcrumbs toolbar button, choose **Options**, pick **Online copy on Render**, and enter your `https://….onrender.com` address and access code. Then you don't need `npm run dev` running. The settings page only saves those two settings, never photos or captions.
 
 ### Deploy it for free (Render)
 
