@@ -419,8 +419,11 @@ export function createPanel({ onRecover, onCheck, onLayout, onChooseFile, onType
     const keep = active?.dataset?.keep;
     const sel = keep && 'selectionStart' in active! ? [active!.selectionStart, active!.selectionEnd] : null;
     const scroll = h('div', { class: 'scroll' }, ...body);
+    const settings = button('Settings', 'settings', () => {
+      void chrome.runtime.sendMessage({ type: 'open-settings' }).catch(() => {});
+    });
     panel.replaceChildren(
-      h('header', {}, h('span', { class: 'brand' }, 'breadcrumbs'), close),
+      h('header', {}, h('span', { class: 'brand' }, 'breadcrumbs'), settings, close),
       scroll,
       foot.some(Boolean) ? h('footer', {}, ...foot) : '',
     );

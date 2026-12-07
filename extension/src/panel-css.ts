@@ -276,6 +276,20 @@ a.primary {
 }
 a.primary:focus-visible { outline: 3px solid #1d1a16; outline-offset: 3px; }
 .link.block { display: block; margin: 12px auto 0; font-size: 13px; }
+.settings {
+  margin-left: auto;
+  margin-right: 6px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #1d1a16;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.settings:hover { background: rgb(29 26 22 / 0.08); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.96); } }

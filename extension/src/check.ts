@@ -35,7 +35,7 @@ export type CheckState =
 export const draftKey = (d: Draft) => (d.photo ? `${d.photo.hash}|${d.caption}` : null);
 
 const errorText: Record<string, string> = {
-  locked: 'The online Breadcrumbs service needs its access code. Right-click the Breadcrumbs toolbar button, choose Options, and add it.',
+  locked: 'The online Breadcrumbs service needs its access code. Press Settings at the top of this panel and add it.',
   offline: 'Breadcrumbs couldn’t reach its checking service. If it runs on this computer, is it running? If it’s online, it may be waking up: try again in a minute.',
   timeout: 'The check took too long. If the service is online it may have been asleep: try again now.',
   busy: 'The checking service is busy right now. Try again in a minute.',

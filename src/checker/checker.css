@@ -1617,3 +1617,27 @@ ol.advice {
   }
 }
 
+
+/* Access code for a hosted copy */
+.unlock {
+  margin-top: 12px;
+  max-width: 520px;
+}
+.unlock-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.unlock-row .caption-input {
+  flex: 1 1 200px;
+  min-height: 0;
+  margin-top: 0;
+  padding: 13px 14px;
+  font-size: 1rem;
+}
+.unlock-error {
+  margin: 8px 0 0;
+  font-weight: 650;
+  color: #8a1c14;
+}

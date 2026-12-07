@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import Phone from './Phone';
 import Reveal from './Reveal';
@@ -14,7 +14,7 @@ type Status = 'idle' | 'loading' | 'done';
 const phases = ['Spot the clues', 'What they reveal', 'Make it safer'];
 
 const errorText: Record<string, string> = {
-  locked: 'This copy of Breadcrumbs is private. Open it with the link you were given, or try the Pilates example.',
+  locked: 'This copy of Breadcrumbs needs an access code before it checks your own photos. The Pilates example works without one.',
   busy: 'Breadcrumbs is busy right now. Please try again in a moment.',
   declined: 'This photo couldn’t be checked. Try a different photo.',
   'too-large': 'That photo is too large to check. Try a smaller one.',
@@ -28,6 +28,10 @@ export default function Checker() {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [active, setActive] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // A hosted copy needs an access code before it runs checks (see server/access.ts).
+  const [locked, setLocked] = useState(false);
+  const [code, setCode] = useState('');
+  const [codeError, setCodeError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [phase, setPhase] = useState(0);
   const [timetable, setTimetable] = useState<Timetable | null>(null);
@@ -211,6 +215,16 @@ export default function Checker() {
     setCaption(exampleCaption);
   };
 
+  const unlock = async (e: FormEvent) => {
+    e.preventDefault();
+    setCodeError(null);
+    const r = await fetch(`/unlock?code=${encodeURIComponent(code.trim())}`).catch(() => null);
+    if (!r?.ok) return setCodeError('That code isn’t right. Check it and try again.');
+    setLocked(false);
+    setCode('');
+    void check();
+  };
+
   const check = async () => {
     if (!photo) return;
     const id = ++run.current;
@@ -240,6 +254,7 @@ export default function Checker() {
       } catch (e) {
         if (id !== run.current) return;
         setStatus('idle');
+        setLocked((e as Error).message === 'locked');
         setError(errorText[(e as Error).message] ?? 'Something went wrong. Please try again.');
         return;
       }
@@ -434,6 +449,29 @@ export default function Checker() {
             {status === 'loading' ? 'Checking your photo and caption. This can take up to a minute.' : ''}
             {error}
           </p>
+
+          {locked && (
+            <form className="unlock" onSubmit={unlock}>
+              <label className="field-label" htmlFor="access-code">
+                Access code
+              </label>
+              <div className="unlock-row">
+                <input
+                  id="access-code"
+                  className="caption-input caption-input--small"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  autoComplete="off"
+                  spellCheck={false}
+                  required
+                />
+                <button type="submit" className="btn btn-primary">
+                  Unlock and check
+                </button>
+              </div>
+              {codeError && <p className="unlock-error" role="alert">{codeError}</p>}
+            </form>
+          )}
 
           {status === 'done' && analysis && (
             <section className="results" aria-labelledby="results-title">
